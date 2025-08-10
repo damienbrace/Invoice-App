@@ -1,0 +1,14 @@
+.claude/
+node_modules/
+*.log
+*.tmp
+.env
+.env.local
+.DS_Store
+Thumbs.db
+dist/
+build/
+*.pyc
+__pycache__/
+.vscode/
+.idea/

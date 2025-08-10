@@ -26,11 +26,30 @@ const currencySymbols = {
     AUD: '$'
 };
 
+// Show notification
+function showNotification(message, type = 'success') {
+    // You can enhance this with a toast notification later
+    if (type === 'error') {
+        console.error(message);
+        alert('Error: ' + message);
+    } else {
+        console.log(message);
+        alert(message);
+    }
+}
+
 // Initialize app
-document.addEventListener('DOMContentLoaded', () => {
-    loadFromLocalStorage();
+document.addEventListener('DOMContentLoaded', async () => {
+    // Clear old localStorage data (from before authentication)
+    localStorage.removeItem('invoiceAppState');
+    
+    // Initialize UI
     initializeNavigation();
     initializeForms();
+    
+    // Load data from API instead of localStorage
+    await loadDataFromAPI();
+    
     updateDashboard();
     renderInvoices();
     renderClients();
@@ -38,16 +57,44 @@ document.addEventListener('DOMContentLoaded', () => {
     generateInvoiceNumber();
 });
 
-// Local Storage Functions
+// Load data from API
+async function loadDataFromAPI() {
+    try {
+        // Load invoices
+        const invoicesData = await apiClient.getInvoices();
+        appState.invoices = invoicesData.invoices || [];
+        
+        // Load clients
+        const clientsData = await apiClient.getClients();
+        appState.clients = clientsData.clients || [];
+        
+        // Load user profile for company info
+        const profileData = await apiClient.getProfile();
+        if (profileData && profileData.user) {
+            appState.company = {
+                name: profileData.user.company_name || '',
+                email: profileData.user.company_email || '',
+                phone: profileData.user.company_phone || '',
+                address: profileData.user.company_address || ''
+            };
+        }
+        
+        // Get dashboard stats
+        const statsData = await apiClient.getDashboardStats();
+        appState.stats = statsData.stats;
+        
+    } catch (error) {
+        console.error('Error loading data from API:', error);
+    }
+}
+
+// Note: Removing localStorage save/load since we're using API now
 function saveToLocalStorage() {
-    localStorage.setItem('invoiceAppState', JSON.stringify(appState));
+    // Deprecated - using API instead
 }
 
 function loadFromLocalStorage() {
-    const saved = localStorage.getItem('invoiceAppState');
-    if (saved) {
-        appState = JSON.parse(saved);
-    }
+    // Deprecated - using API instead
 }
 
 // Navigation
@@ -176,46 +223,53 @@ function renderInvoices() {
     `).join('');
 }
 
-function handleNewInvoice(e) {
+async function handleNewInvoice(e) {
     e.preventDefault();
     
     const formData = new FormData(e.target);
     const lineItems = getLineItems();
     
-    const invoice = {
-        id: generateId(),
-        number: formData.get('invoiceNumber'),
-        date: formData.get('invoiceDate'),
-        dueDate: formData.get('dueDate'),
-        clientName: getClientName(),
-        clientEmail: getClientEmail(),
-        lineItems: lineItems,
-        subtotal: calculateSubtotal(lineItems),
-        tax: calculateTax(calculateSubtotal(lineItems)),
-        total: calculateTotal(lineItems),
+    // Get selected client ID
+    const clientSelect = document.getElementById('clientSelect');
+    const clientId = clientSelect ? clientSelect.value : null;
+    
+    const invoiceData = {
+        client_id: clientId ? parseInt(clientId) : null,
+        invoice_number: formData.get('invoiceNumber'),
+        issue_date: formData.get('invoiceDate'),
+        due_date: formData.get('dueDate'),
+        status: new Date(formData.get('dueDate')) < new Date() ? 'overdue' : 'pending',
         notes: formData.get('invoiceNotes'),
-        status: 'pending',
-        createdAt: new Date().toISOString()
+        payment_terms: appState.settings.paymentTerms,
+        tax_rate: appState.settings.taxRate,
+        items: lineItems.map(item => ({
+            description: item.description,
+            quantity: item.quantity,
+            rate: item.rate
+        }))
     };
 
-    // Check if due date is past
-    if (new Date(invoice.dueDate) < new Date()) {
-        invoice.status = 'overdue';
+    try {
+        const result = await apiClient.createInvoice(invoiceData);
+        
+        // Reload invoices from API
+        const invoicesData = await apiClient.getInvoices();
+        appState.invoices = invoicesData.invoices || [];
+        
+        appState.currentInvoiceNumber++;
+        
+        closeNewInvoiceModal();
+        updateDashboard();
+        renderInvoices();
+        
+        // Reset form
+        e.target.reset();
+        showNotification('Invoice created successfully!');
+    } catch (error) {
+        console.error('Error creating invoice:', error);
+        showNotification('Failed to create invoice', 'error');
     }
-
-    appState.invoices.push(invoice);
-    appState.currentInvoiceNumber++;
-    saveToLocalStorage();
-    
-    closeNewInvoiceModal();
-    updateDashboard();
-    renderInvoices();
-    
-    // Reset form
-    e.target.reset();
     generateInvoiceNumber();
-    
-    alert('Invoice created successfully!');
 }
 
 function getLineItems() {
@@ -361,27 +415,34 @@ function updateClientSelect() {
         ).join('');
 }
 
-function handleNewClient(e) {
+async function handleNewClient(e) {
     e.preventDefault();
     
     const formData = new FormData(e.target);
     
-    const client = {
-        id: generateId(),
+    const clientData = {
         name: formData.get('clientName'),
         email: formData.get('clientEmail'),
         phone: formData.get('clientPhone'),
         address: formData.get('clientAddress')
     };
 
-    appState.clients.push(client);
-    saveToLocalStorage();
-    
-    closeNewClientModal();
-    renderClients();
-    
-    e.target.reset();
-    alert('Client added successfully!');
+    try {
+        await apiClient.createClient(clientData);
+        
+        // Reload clients from API
+        const clientsData = await apiClient.getClients();
+        appState.clients = clientsData.clients || [];
+        
+        closeNewClientModal();
+        renderClients();
+        
+        e.target.reset();
+        showNotification('Client added successfully!');
+    } catch (error) {
+        console.error('Error creating client:', error);
+        showNotification('Failed to create client', 'error');
+    }
 }
 
 function deleteClient(clientId) {

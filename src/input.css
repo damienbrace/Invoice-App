@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply antialiased bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-gray-100 transition-colors duration-200;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply px-4 py-2 rounded-lg font-medium transition-all duration-200;
+  }
+  
+  .btn-primary {
+    @apply bg-primary-600 text-white hover:bg-primary-700 active:bg-primary-800 dark:bg-primary-500 dark:hover:bg-primary-600 dark:active:bg-primary-700;
+  }
+  
+  .btn-secondary {
+    @apply bg-gray-200 text-gray-900 hover:bg-gray-300 active:bg-gray-400 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600 dark:active:bg-gray-500;
+  }
+  
+  .btn-danger {
+    @apply bg-red-600 text-white hover:bg-red-700 active:bg-red-800 dark:bg-red-500 dark:hover:bg-red-600 dark:active:bg-red-700;
+  }
+  
+  .input {
+    @apply block w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-800 dark:border-gray-600 dark:text-gray-100 dark:focus:ring-primary-400;
+  }
+  
+  .label {
+    @apply block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300;
+  }
+  
+  .card {
+    @apply bg-white rounded-lg shadow-sm border border-gray-200 p-6 dark:bg-gray-800 dark:border-gray-700;
+  }
+  
+  .sidebar {
+    @apply bg-white border-r border-gray-200 dark:bg-gray-800 dark:border-gray-700;
+  }
+  
+  .nav-item {
+    @apply text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-gray-100 dark:hover:bg-gray-700;
+  }
+  
+  .nav-item.active {
+    @apply text-primary-600 bg-primary-50 dark:text-primary-400 dark:bg-gray-700;
+  }
+  
+  /* Dark mode toggle button */
+  .theme-toggle {
+    @apply relative inline-flex items-center cursor-pointer;
+  }
+  
+  .theme-toggle-track {
+    @apply w-11 h-6 bg-gray-300 rounded-full dark:bg-green-500 transition-colors duration-200;
+  }
+  
+  .theme-toggle-thumb {
+    @apply absolute left-0.5 top-0.5 w-5 h-5 bg-white rounded-full transition-transform duration-200 dark:translate-x-5 shadow-md;
+  }
+}

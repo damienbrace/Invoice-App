@@ -47,3 +47,46 @@ exports.validateChangePassword = [
         .custom((value, { req }) => value !== req.body.currentPassword)
         .withMessage('New password must be different from current password')
 ];
+
+exports.validateJob = [
+    body('client_id')
+        .notEmpty()
+        .withMessage('Client ID is required')
+        .isInt({ min: 1 })
+        .withMessage('Client ID must be a positive integer'),
+    body('street_address')
+        .notEmpty()
+        .withMessage('Street address is required')
+        .trim()
+        .isLength({ min: 1, max: 200 })
+        .withMessage('Street address must be between 1 and 200 characters'),
+    body('city')
+        .optional()
+        .trim()
+        .isLength({ max: 100 })
+        .withMessage('City must not exceed 100 characters'),
+    body('state')
+        .optional()
+        .trim()
+        .isLength({ max: 100 })
+        .withMessage('State must not exceed 100 characters'),
+    body('postal_code')
+        .optional()
+        .trim()
+        .isLength({ max: 20 })
+        .withMessage('Postal code must not exceed 20 characters'),
+    body('country')
+        .optional()
+        .trim()
+        .isLength({ max: 100 })
+        .withMessage('Country must not exceed 100 characters'),
+    body('description')
+        .optional()
+        .trim()
+        .isLength({ max: 1000 })
+        .withMessage('Description must not exceed 1000 characters'),
+    body('start_date')
+        .optional()
+        .isISO8601()
+        .withMessage('Start date must be a valid date')
+];

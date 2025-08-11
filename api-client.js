@@ -140,6 +140,35 @@ class APIClient {
             body: JSON.stringify({ currentPassword, newPassword })
         });
     }
+
+    // Job methods
+    async getJobs() {
+        return this.request('/jobs');
+    }
+
+    async getJob(id) {
+        return this.request(`/jobs/${id}`);
+    }
+
+    async createJob(job) {
+        return this.request('/jobs', {
+            method: 'POST',
+            body: JSON.stringify(job)
+        });
+    }
+
+    async updateJob(id, updates) {
+        return this.request(`/jobs/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(updates)
+        });
+    }
+
+    async deleteJob(id) {
+        return this.request(`/jobs/${id}`, {
+            method: 'DELETE'
+        });
+    }
 }
 
 // Export for use in app.js

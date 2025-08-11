@@ -95,6 +95,39 @@ function initializeTables() {
         else console.log('Invoice items table ready');
     });
 
+    // Jobs table
+    db.run(`
+        CREATE TABLE IF NOT EXISTS jobs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            client_id INTEGER NOT NULL,
+            street_address TEXT NOT NULL,
+            city TEXT,
+            state TEXT,
+            postal_code TEXT,
+            country TEXT DEFAULT 'Australia',
+            reference TEXT,
+            description TEXT,
+            start_date DATE,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+            FOREIGN KEY (client_id) REFERENCES clients (id) ON DELETE CASCADE
+        )
+    `, (err) => {
+        if (err) console.error('Error creating jobs table:', err);
+        else console.log('Jobs table ready');
+    });
+
+    // Add reference column to existing jobs table if it doesn't exist
+    db.run(`ALTER TABLE jobs ADD COLUMN reference TEXT`, (err) => {
+        if (err && !err.message.includes('duplicate column name')) {
+            console.error('Error adding reference column to jobs table:', err);
+        } else {
+            console.log('Jobs table reference column ready');
+        }
+    });
+
     // Settings table
     db.run(`
         CREATE TABLE IF NOT EXISTS settings (
@@ -117,6 +150,8 @@ function initializeTables() {
     db.run('CREATE INDEX IF NOT EXISTS idx_invoices_user_id ON invoices(user_id)');
     db.run('CREATE INDEX IF NOT EXISTS idx_clients_user_id ON clients(user_id)');
     db.run('CREATE INDEX IF NOT EXISTS idx_invoice_items_invoice_id ON invoice_items(invoice_id)');
+    db.run('CREATE INDEX IF NOT EXISTS idx_jobs_user_id ON jobs(user_id)');
+    db.run('CREATE INDEX IF NOT EXISTS idx_jobs_client_id ON jobs(client_id)');
     });
 }
 

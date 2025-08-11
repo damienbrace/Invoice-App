@@ -45,6 +45,14 @@
                     </svg>
                     Clients
                 </a>
+                <a href="#jobs" class="nav-item" data-page="jobs">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                        <line x1="8" y1="21" x2="16" y2="21"></line>
+                        <line x1="12" y1="17" x2="12" y2="21"></line>
+                    </svg>
+                    Jobs
+                </a>
                 <a href="#settings" class="nav-item" data-page="settings">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="12" cy="12" r="3"></circle>
@@ -221,6 +229,44 @@
                 </div>
             </div>
 
+            <!-- Jobs Page -->
+            <div id="jobs" class="page">
+                <header class="page-header">
+                    <h1>Jobs</h1>
+                    <button class="btn btn-primary" onclick="showNewJobModal()">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        Add Job
+                    </button>
+                </header>
+
+                <div class="jobs-container">
+                    <!-- Jobs Filter -->
+                    <div class="page-filters">
+                        <div class="filter-group">
+                            <select id="clientFilter" class="form-input" onchange="filterJobsByClient(this.value)">
+                                <option value="">All clients</option>
+                            </select>
+                            <input type="search" id="jobSearch" class="search-input" placeholder="Search jobs..." onkeyup="searchJobs(this.value)">
+                        </div>
+                    </div>
+
+                    <!-- Jobs Grid -->
+                    <div class="jobs-grid" id="jobsGrid">
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="empty-icon">
+                                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                                <line x1="8" y1="21" x2="16" y2="21"></line>
+                                <line x1="12" y1="17" x2="12" y2="21"></line>
+                            </svg>
+                            <p>No jobs yet. Add your first job!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Settings Page -->
             <div id="settings" class="page">
                 <header class="page-header">
@@ -288,99 +334,225 @@
     <div id="newInvoiceModal" class="modal">
         <div class="modal-content large">
             <div class="modal-header">
-                <h2>Create New Invoice</h2>
-                <button class="modal-close" onclick="closeNewInvoiceModal()">&times;</button>
+                <h2>New Invoice</h2>
+                <div class="invoice-actions">
+                    <button class="btn btn-secondary" onclick="previewInvoice()">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                        Preview
+                    </button>
+                    <button class="modal-close" onclick="closeNewInvoiceModal()">&times;</button>
+                </div>
             </div>
             <div class="modal-body">
-                <form id="newInvoiceForm">
-                    <div class="invoice-form-grid">
-                        <div class="form-section">
-                            <h3>Invoice Details</h3>
-                            <div class="form-group">
-                                <label for="invoiceNumber">Invoice Number</label>
-                                <input type="text" id="invoiceNumber" name="invoiceNumber" class="form-input" required>
-                            </div>
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="invoiceDate">Issue Date</label>
-                                    <input type="date" id="invoiceDate" name="invoiceDate" class="form-input" required>
-                                </div>
-                                <div class="form-group">
-                                    <label for="dueDate">Due Date</label>
-                                    <input type="date" id="dueDate" name="dueDate" class="form-input" required>
+                <form id="newInvoiceForm" class="invoice-form">
+                    <!-- Invoice Header Section -->
+                    <div class="invoice-header-section">
+                        <div class="invoice-field-group">
+                            <div class="invoice-field">
+                                <label for="clientSelect">Client</label>
+                                <div class="field-with-icon">
+                                    <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                        <circle cx="12" cy="7" r="4"></circle>
+                                    </svg>
+                                    <select id="clientSelect" name="clientSelect" class="form-input" required onchange="loadClientJobs(this.value)">
+                                        <option value="">Select client</option>
+                                    </select>
                                 </div>
                             </div>
+                            
+                            <div class="invoice-field">
+                                <label for="jobSelect">Job</label>
+                                <div class="job-selection-container">
+                                    <select id="jobSelect" name="jobSelect" class="form-input" disabled onchange="onJobSelected(this.value)">
+                                        <option value="">Select client first</option>
+                                    </select>
+                                    <button type="button" class="btn btn-secondary btn-small add-job-btn" onclick="showNewJobForClient()" disabled>
+                                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                                        </svg>
+                                        Add Job
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="invoice-field">
+                                <label for="issueDate">Issue date</label>
+                                <input type="date" id="issueDate" name="issueDate" class="form-input" required>
+                            </div>
+                            
+                            <div class="invoice-field">
+                                <label for="dueDate">Due date</label>
+                                <input type="date" id="dueDate" name="dueDate" class="form-input">
+                            </div>
+                            
+                            <div class="invoice-field">
+                                <label for="invoiceNumber">Invoice number</label>
+                                <div class="field-with-prefix">
+                                    <span class="field-prefix">#</span>
+                                    <input type="text" id="invoiceNumber" name="invoiceNumber" class="form-input" value="INV-0001" required>
+                                </div>
+                            </div>
+                            
+                            <div class="invoice-field">
+                                <label for="reference">Reference</label>
+                                <input type="text" id="reference" name="reference" class="form-input" placeholder="Reference">
+                            </div>
+                            
                         </div>
-
-                        <div class="form-section">
-                            <h3>Client Information</h3>
-                            <div class="form-group">
-                                <label for="clientSelect">Select Client</label>
-                                <select id="clientSelect" name="clientSelect" class="form-input" required>
-                                    <option value="">Choose a client...</option>
+                        
+                        <!-- Currency and Tax Settings -->
+                        <div class="currency-tax-section">
+                            <div class="invoice-field">
+                                <label for="currency">Currency</label>
+                                <select id="currency" name="currency" class="form-input">
+                                    <option value="AUD">Australian Dollar</option>
+                                    <option value="USD">US Dollar</option>
+                                    <option value="EUR">Euro</option>
+                                    <option value="GBP">British Pound</option>
                                 </select>
                             </div>
-                            <div class="form-group">
-                                <label>Or Add New Client</label>
-                                <input type="text" id="newClientName" class="form-input" placeholder="Client Name">
-                                <input type="email" id="newClientEmail" class="form-input mt-2" placeholder="Client Email">
+                            
+                            <div class="invoice-field">
+                                <label for="amountsAre">Amounts are</label>
+                                <select id="amountsAre" name="amountsAre" class="form-input">
+                                    <option value="tax_exclusive">Tax exclusive</option>
+                                    <option value="tax_inclusive">Tax inclusive</option>
+                                    <option value="no_tax">No tax</option>
+                                </select>
                             </div>
                         </div>
                     </div>
 
-                    <div class="form-section">
-                        <h3>Line Items</h3>
+                    <!-- Line Items Section -->
+                    <div class="line-items-section">
                         <div class="line-items-container">
-                            <table class="line-items-table">
-                                <thead>
-                                    <tr>
-                                        <th>Description</th>
-                                        <th>Quantity</th>
-                                        <th>Rate</th>
-                                        <th>Amount</th>
-                                        <th></th>
-                                    </tr>
-                                </thead>
-                                <tbody id="lineItemsBody">
-                                    <tr class="line-item">
-                                        <td><input type="text" class="form-input" placeholder="Item description" required></td>
-                                        <td><input type="number" class="form-input quantity" value="1" min="1" required></td>
-                                        <td><input type="number" class="form-input rate" value="0" min="0" step="0.01" required></td>
-                                        <td class="amount">$0.00</td>
-                                        <td><button type="button" class="btn-remove" onclick="removeLineItem(this)">×</button></td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                            <button type="button" class="btn btn-secondary" onclick="addLineItem()">+ Add Line Item</button>
+                            <div class="line-items-table-container">
+                                <table class="line-items-table">
+                                    <thead>
+                                        <tr>
+                                            <th class="item-col">Item</th>
+                                            <th class="description-col">Description</th>
+                                            <th class="qty-col">Qty.</th>
+                                            <th class="price-col">Price</th>
+                                            <th class="disc-col">Disc.</th>
+                                            <th class="account-col">Account</th>
+                                            <th class="tax-rate-col">Tax rate</th>
+                                            <th class="tax-amount-col">Tax amount</th>
+                                            <th class="project-col">Project</th>
+                                            <th class="amount-col">Amount AUD</th>
+                                            <th class="actions-col"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="lineItemsBody">
+                                        <tr class="line-item">
+                                            <td><input type="text" class="form-input item-input" placeholder="Item"></td>
+                                            <td><input type="text" class="form-input description-input" placeholder="Description" required></td>
+                                            <td><input type="number" class="form-input quantity-input" value="1" min="0" step="0.01" required></td>
+                                            <td><input type="number" class="form-input price-input" value="0" min="0" step="0.01" required></td>
+                                            <td><input type="number" class="form-input discount-input" value="0" min="0" max="100" step="0.01" placeholder="0%"></td>
+                                            <td>
+                                                <select class="form-input account-input">
+                                                    <option value="">Select account</option>
+                                                    <option value="sales">Sales</option>
+                                                    <option value="services">Services</option>
+                                                    <option value="products">Products</option>
+                                                </select>
+                                            </td>
+                                            <td>
+                                                <select class="form-input tax-rate-input">
+                                                    <option value="10">GST (10%)</option>
+                                                    <option value="0">Tax free</option>
+                                                    <option value="15">15%</option>
+                                                </select>
+                                            </td>
+                                            <td><span class="tax-amount-display">0.00</span></td>
+                                            <td>
+                                                <select class="form-input project-input">
+                                                    <option value="">Select project</option>
+                                                    <option value="project1">Project 1</option>
+                                                    <option value="project2">Project 2</option>
+                                                </select>
+                                            </td>
+                                            <td><span class="line-amount-display">0.00</span></td>
+                                            <td>
+                                                <button type="button" class="btn-remove" onclick="removeLineItem(this)" title="Remove line">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <path d="M3 6h18"></path>
+                                                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                                                        <path d="M8 6V4c0-1 1-2 2-2h4c-1 0 2 1 2 2v2"></path>
+                                                    </svg>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <div class="add-line-section">
+                                <button type="button" class="btn btn-secondary add-line-btn" onclick="addLineItem()">
+                                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    </svg>
+                                    Add row
+                                </button>
+                            </div>
                         </div>
 
-                        <div class="invoice-totals">
-                            <div class="total-row">
-                                <span>Subtotal:</span>
-                                <span id="subtotal">$0.00</span>
-                            </div>
-                            <div class="total-row">
-                                <span>Tax (<span id="taxRateDisplay">0</span>%):</span>
-                                <span id="taxAmount">$0.00</span>
-                            </div>
-                            <div class="total-row total">
-                                <span>Total:</span>
-                                <span id="totalAmount">$0.00</span>
+                        <!-- Totals Section -->
+                        <div class="invoice-totals-section">
+                            <div class="totals-container">
+                                <div class="total-line">
+                                    <span class="total-label">Subtotal</span>
+                                    <span class="total-amount" id="subtotalAmount">0.00</span>
+                                </div>
+                                <div class="total-line">
+                                    <span class="total-label">Total GST</span>
+                                    <span class="total-amount" id="totalGST">0.00</span>
+                                </div>
+                                <div class="total-line total-final">
+                                    <span class="total-label">Total</span>
+                                    <span class="total-amount" id="finalTotal">0.00</span>
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="form-section">
-                        <h3>Additional Information</h3>
+                    <!-- Additional Options -->
+                    <div class="invoice-footer-section">
+                        <div class="send-options">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="sendAsEinvoice" name="sendAsEinvoice">
+                                <span class="checkmark"></span>
+                                Send as an einvoice
+                            </label>
+                            <p class="field-hint">Select a client to send as einvoice</p>
+                        </div>
+                        
                         <div class="form-group">
                             <label for="invoiceNotes">Notes</label>
-                            <textarea id="invoiceNotes" name="invoiceNotes" class="form-input" rows="3" placeholder="Additional notes or payment instructions"></textarea>
+                            <textarea id="invoiceNotes" name="invoiceNotes" class="form-input" rows="3" placeholder="Notes (will appear on invoice)"></textarea>
                         </div>
                     </div>
 
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" onclick="closeNewInvoiceModal()">Cancel</button>
-                        <button type="submit" class="btn btn-primary">Create Invoice</button>
+                        <div class="primary-actions">
+                            <button type="button" class="btn btn-secondary">Save as draft</button>
+                            <div class="btn-group">
+                                <button type="submit" class="btn btn-primary">Approve & email</button>
+                                <button type="button" class="btn btn-primary btn-dropdown" onclick="toggleSaveDropdown()">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="6,9 12,15 18,9"></polyline>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </form>
             </div>
@@ -417,6 +589,90 @@
                         <button type="submit" class="btn btn-primary">Add Client</button>
                     </div>
                 </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Job Modal -->
+    <div id="newJobModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Job</h2>
+                <button class="modal-close" onclick="closeNewJobModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="newJobForm">
+                    <div class="form-group">
+                        <label for="jobClient">Client</label>
+                        <select id="jobClient" name="jobClient" class="form-input" required>
+                            <option value="">Select client</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="jobStreetAddress">Street Address</label>
+                        <input type="text" id="jobStreetAddress" name="jobStreetAddress" class="form-input" required placeholder="Enter street address">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="jobCity">City</label>
+                            <input type="text" id="jobCity" name="jobCity" class="form-input" placeholder="City">
+                        </div>
+                        <div class="form-group">
+                            <label for="jobState">State</label>
+                            <input type="text" id="jobState" name="jobState" class="form-input" placeholder="State">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="jobPostalCode">Postal Code</label>
+                            <input type="text" id="jobPostalCode" name="jobPostalCode" class="form-input" placeholder="Postal code">
+                        </div>
+                        <div class="form-group">
+                            <label for="jobCountry">Country</label>
+                            <input type="text" id="jobCountry" name="jobCountry" class="form-input" value="Australia" placeholder="Country">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="jobReference">Reference</label>
+                        <input type="text" id="jobReference" name="jobReference" class="form-input" placeholder="Job reference (optional)">
+                    </div>
+                    <div class="form-group">
+                        <label for="jobDescription">Description</label>
+                        <textarea id="jobDescription" name="jobDescription" class="form-input" rows="3" placeholder="Job description (optional)"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="jobStartDate">Start Date</label>
+                        <input type="date" id="jobStartDate" name="jobStartDate" class="form-input">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeNewJobModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Add Job</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modern Notification System -->
+    <div id="notificationContainer" class="notification-container"></div>
+    
+    <!-- Modern Confirmation Dialog -->
+    <div id="confirmDialog" class="confirm-dialog-overlay">
+        <div class="confirm-dialog">
+            <div class="confirm-dialog-icon">
+                <svg class="confirm-icon-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+            </div>
+            <div class="confirm-dialog-content">
+                <h3 id="confirmTitle" class="confirm-dialog-title">Confirm Action</h3>
+                <p id="confirmMessage" class="confirm-dialog-message">Are you sure you want to proceed?</p>
+            </div>
+            <div class="confirm-dialog-actions">
+                <button id="confirmCancel" class="btn btn-secondary">Cancel</button>
+                <button id="confirmOk" class="btn btn-danger">Delete</button>
             </div>
         </div>
     </div>

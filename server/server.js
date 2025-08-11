@@ -25,6 +25,7 @@ app.use(helmet({
     }
 }));
 
+
 // Rate limiting - TEMPORARILY DISABLED FOR DEVELOPMENT
 // const limiter = rateLimit({
 //     windowMs: 15 * 60 * 1000, // 15 minutes
@@ -56,6 +57,7 @@ app.use(express.static(path.join(__dirname, '..')));
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/invoices', require('./routes/invoices'));
 app.use('/api/clients', require('./routes/clients'));
+app.use('/api/jobs', require('./routes/jobs'));
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
